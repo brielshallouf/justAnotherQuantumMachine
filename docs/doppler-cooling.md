@@ -15,7 +15,7 @@ Barium looks like the cheaper ion to start with.
 
 ## Three ways to build the lasers
 
-1. **Temperature-tuned bare diodes: about $1,000-2,000 for two (estimate).** A hobbyist ran a 493 nm diode at about 3.6 C and a salvaged DVD diode at about -20 C for 650 nm [4]. They have not reported cooling ions with it.
+1. **Temperature-tuned bare diodes: about $1,000-2,000 for two (estimate).** A hobbyist ran a 493 nm diode at about 3.6 C and a salvaged DVD diode at about -20 C for 650 nm [4]. They have not reported cooling ions with it. A free-running diode's color spread can be wider than the ion's line, so this looks marginal for the cooling laser.
 2. **Grating-stabilized diode lasers: about $3,000-5,000 for two (estimate).** A 3D-printed 780 nm design cost $588 in parts, without the current driver or temperature controller, and measured a 1.7 MHz linewidth [5]. It needs other diodes and gratings for barium.
 3. **Commercial lasers:** a 2011-era paper gave $20,000-30,000 each [6].
 

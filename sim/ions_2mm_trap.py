@@ -1,7 +1,7 @@
-"""Ten ions in the blade trap: an idealized estimate, not a validated simulation.
+"""Ten ions in the 2 mm blade trap: an idealized estimate, not a validated simulation.
 
 Assumes perfect alignment, perfect vacuum, steady cooling (a simple drag) and
-ions that start inside the trap. Needs numpy.  Run: python ten_ions.py
+ions that start inside the trap. Needs numpy.  Run: python ions_2mm_trap.py
 """
 import numpy as np
 

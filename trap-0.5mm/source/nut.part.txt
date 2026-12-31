@@ -1,0 +1,12 @@
+partdown 3
+part "M2.5 nut" {
+  material "304 stainless"
+  color "#aeb3b8"
+  bought
+  designation "ISO 4032 M2.5, A4"
+  sketch hex_plan on xy { hex = ngon(6, across: 5 mm) - circle(d: 2.05 mm) }
+  // Clamps through the plate, so the ceramic needs no threads
+  hex = extrude(hex_plan, 2 mm)
+  // Sits on its washer
+  frame seat = place(origin: [0, 0, -0.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

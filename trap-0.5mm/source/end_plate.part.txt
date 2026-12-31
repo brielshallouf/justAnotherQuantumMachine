@@ -1,0 +1,57 @@
+partdown 3
+part "End plate" {
+  material "PLA"
+  color "#f1ece0"
+  made by print(walls: 4, infill: 40)
+  warning "For checking fit only. Do not power it or pump it down: it can soften and gives off gas."
+  or made by machine, material "Macor" (density: 2520 kg/m3)
+  or made by machine then grind, material "Alumina" (density: 3900 kg/m3)
+
+  use blade = part("blade.part")
+  param thick = 7.5 mm in 7..10 mm "Plate thickness"
+  param play = 0.2 mm in 0.01..0.3 mm "Play in the blade seats and bores (print 0.2, machine 0.01)"
+  param slot_w = 4.5 mm in 3.5..5.5 mm "Slot for the chamber screws"
+  let seat_depth = 2 mm
+  let body_d = 3 mm
+
+  // Four arms for the blades, a middle for the other electrodes, and two feet that are the mounting tabs
+  sketch outline_plan on xy {
+    middle = circle(r: 13 mm)
+    arms = spin(slot(from: [0, 0], to: [13.8 mm, 13.8 mm], width: 10.5 mm), count: 4)
+    chin = rect(26 mm, 11 mm, center: [0, -16.5 mm])
+    foot_right = rect(14 mm, 14 mm, center: [13.5 mm, -23 mm])
+    foot_left = rect(14 mm, 14 mm, center: [-13.5 mm, -23 mm])
+    outline = round(middle + arms + chin + foot_right + foot_left, 2 mm)
+  }
+  plate = extrude(outline_plan, thick)
+
+  // Blind seats keep each blade square to the axis. Cut all four in one setup
+  sketch seat_plan on plate.bottom {
+    seats = spin(slot(from: [7.21 mm, 7.21 mm], to: [14.65 mm, 14.65 mm], width: blade.thick + play), count: 4)
+  }
+  seats = cut(seat_plan, depth: seat_depth)
+  // Oversize, so each blade can slide in until it touches the gauge pin
+  blade_screws = hole(plate.top, at: ring(center: [0, 0], d: 32 mm, count: 4, start: 45 deg), d: 3 mm)
+  // Reference bore: takes the gauge sleeve first, then the end electrode
+  axis_hole = hole(plate.top, at: [0, 0], d: body_d + play)
+  // Two compensation rods that cancel stray fields
+  comp_holes = hole(plate.top, at: [[2.6 mm, -8.5 mm], [-2.6 mm, -8.5 mm]], d: 2 mm + play)
+  // One M2.5 screw for each small clamp
+  clamp_screws = hole(plate.top, at: [[9.5 mm, 0], [2.6 mm, -16.5 mm]], d: 2.8 mm)
+  // Room for the tip of the RF feed screw behind the strap
+  feed_relief = hole(plate.top, at: [-5.66 mm, 5.66 mm], d: 3.2 mm, depth: 2 mm)
+  // Slotted tabs reach different hole spacings in the chamber
+  sketch slots_plan on plate.top {
+    right = slot(from: [11.5 mm, -25.5 mm], to: [15.5 mm, -25.5 mm], width: slot_w)
+    left = slot(from: [-11.5 mm, -25.5 mm], to: [-15.5 mm, -25.5 mm], width: slot_w)
+  }
+  mount_slots = cut(slots_plan)
+  // Broken edges chip less in ceramic
+  soft_edges = chamfer(edges(plate.top + plate.bottom, plate.sides), 0.5 mm)
+
+  frame outer = place(plate.top, at: [0, 0])
+  frame screw_seats = axis(blade_screws, at: plate.top)
+  frame clamp_bolts = axis(clamp_screws, at: plate.top)
+  frame clamp_nuts = axis(clamp_screws, at: plate.bottom)
+  frame print_bed = place(plate.top, at: [0, 0])
+}

@@ -1,0 +1,29 @@
+partdown 3
+part "RF strap" {
+  material "PLA"
+  color "#c77b4a"
+  made by print(walls: 4, infill: 100)
+  or made by mill, material "Oxygen-free copper" (density: 8940 kg/m3)
+
+  param thick = 2.5 mm in 2..3 mm "Strap thickness"
+  let c45 = sqrt(0.5)
+
+  // why: one piece feeds both RF blades from its middle over equal paths, so they stay in phase
+  sketch strap_plan on xy {
+    band = circle(r: 11.5 mm) - circle(r: 8.5 mm)
+    away = polygon([[40 mm, 40 mm], [-40 mm, -40 mm], [40 mm, -40 mm]])
+    arc_part = band - away
+    arms = slot(from: [11 mm * c45, 11 mm * c45], to: [16 mm * c45, 16 mm * c45], width: 4 mm) + slot(from: [-11 mm * c45, -11 mm * c45], to: [-16 mm * c45, -16 mm * c45], width: 4 mm)
+    feed_pad = circle(r: 3 mm, center: [-8 mm * c45, 8 mm * c45])
+    pads = repeat(circle(r: 3.1 mm), at: [[16 mm * c45, 16 mm * c45], [-16 mm * c45, -16 mm * c45]])
+    screws = repeat(circle(d: 2.9 mm), at: [[16 mm * c45, 16 mm * c45], [-16 mm * c45, -16 mm * c45]])
+    outline = round(arc_part + arms + pads + feed_pad, 1.7 mm) - screws
+  }
+  strap = extrude(strap_plan, thick)
+  // The one RF feed wire screws on here, halfway between the blades
+  feed_tap = hole(strap.top, at: [-8 mm * c45, 8 mm * c45], thread: "M2.5")
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame feed = place(origin: [-8 mm * c45, 8 mm * c45, thick], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(strap.bottom, at: [0, 0])
+}
