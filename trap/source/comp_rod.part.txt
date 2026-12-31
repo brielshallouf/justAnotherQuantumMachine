@@ -1,0 +1,14 @@
+partdown 3
+part "Compensation rod" {
+  material "316 stainless" (density: 7990 kg/m3)
+  color "#d3d7dc"
+  bought
+  designation "2 mm ground rod, 316 stainless, cut to {length:mm}"
+  param length = 76 mm in 70..90 mm "Length"
+  sketch section on xy { rim = circle(d: 2 mm) }
+  // Straight ground bar below the ions
+  bar = extrude(section, length)
+  // Smooth ends hold voltage better
+  ends = chamfer(edges(bar.start + bar.end), 0.2 mm)
+  frame clamp_end = place(origin: [0, 0, length], z: [0, 0, 1], x: [1, 0, 0])
+}

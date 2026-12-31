@@ -1,0 +1,14 @@
+partdown 3
+part "M2.5 set screw" {
+  material "304 stainless"
+  color "#8f959b"
+  bought
+  designation "ISO 4026 M2.5 x {length:mm}, A4"
+  param length = 2.4 mm in 2..6 mm "Length"
+  sketch rod_plan on xy { rod = circle(d: 2.5 mm) }
+  // Flat point presses on the rod
+  body = extrude(rod_plan, length, down: true)
+  sketch hex_plan on body.top { hex = ngon(6, across: 1.27 mm) }
+  hex = cut(hex_plan, depth: 1.2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

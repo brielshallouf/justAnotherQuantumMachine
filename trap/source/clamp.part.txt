@@ -1,0 +1,30 @@
+partdown 3
+part "Electrode clamp" {
+  material "PLA"
+  color "#d9b25f"
+  made by print(walls: 4, infill: 100)
+  or made by mill, material "360 brass"
+  or made by machine, material "Oxygen-free copper" (density: 8940 kg/m3)
+
+  param thick = 6 mm in 5..8 mm "Clamp thickness"
+  param grip_d = 4 mm in 2..5 mm "Rod or tube diameter"
+  param play = 0.2 mm in 0.03..0.3 mm "Play around it"
+  param reach = 10.5 mm in 9..12 mm "Rod to screw"
+  let wide = 8 mm
+
+  // A small lug that holds one electrode and is its wiring point
+  sketch lug_plan on xy {
+    body = slot(from: [0, 0], to: [reach, 0], width: wide)
+    rod = circle(d: grip_d + play)
+    screw = circle(d: 2.8 mm, center: [reach, 0])
+    outline = body - rod - screw
+  }
+  lug = extrude(lug_plan, thick)
+  // Set screw sits high, so a hex key clears the copper strap
+  frame side = place(origin: [0, -wide / 2, 4.3 mm], z: [0, -1, 0], x: [1, 0, 0])
+  grip = hole(side, at: [0, 0], thread: "M2.5", depth: wide / 2)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame grip_seat = place(origin: [0, -wide / 2, 4.3 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(lug.bottom, at: [0, 0])
+}

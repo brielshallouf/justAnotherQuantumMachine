@@ -1,0 +1,22 @@
+partdown 3
+part "Cap screw" {
+  material "304 stainless"
+  color "#c4c8cc"
+  bought
+  designation "ISO 4762 M{d_label} x {length:mm}, silver-plated A4 for vacuum"
+  param d = 2.5 mm in 2..5 mm "Thread diameter"
+  param length = 16 mm in 4..30 mm "Length"
+  param grip = 4.5 mm in 0..10 mm "Clamped above the plate"
+  let d_label = d / 1 mm
+  // Socket head
+  sketch head_plan on xy { head = circle(d: 1.8 * d) }
+  head = extrude(head_plan, d)
+  // Threaded shank, drawn plain
+  sketch shank_plan on xy { shank = circle(d: d) }
+  shank = extrude(shank_plan, length, down: true)
+  // Hex socket
+  sketch hex_plan on head.top { hex = ngon(6, across: 0.8 * d) }
+  hex = cut(hex_plan, depth: 0.5 * d)
+  rim = chamfer(edges(head.top, head.sides), 0.08 * d)
+  frame seat = place(origin: [0, 0, -grip], z: [0, 0, 1], x: [1, 0, 0])
+}

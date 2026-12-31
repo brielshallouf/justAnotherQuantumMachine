@@ -1,0 +1,24 @@
+partdown 3
+part "End electrode" {
+  material "PLA"
+  color "#d9b25f"
+  made by print(walls: 4, infill: 100)
+  warning "For checking fit only. Do not power it or pump it down."
+  or made by turn then drill, material "360 brass"
+  or made by turn then drill, material "316 stainless" (density: 7990 kg/m3)
+
+  use blade = part("blade.part")
+  param length = 40 mm in 38..50 mm "Length"
+  param tip_d = 2 mm in 1.8..2.6 mm "Tip diameter"
+  param bore = 1 mm in 0.5..1.2 mm "Laser bore at the tip"
+  let body_r = blade.r0
+
+  // Slim nose fits between the blades. The bore opens wider behind it, so it is easier to drill
+  sketch half on xz {
+    outline = polygon([[bore / 2, 0], [tip_d / 2, 0], [body_r, 6 mm], [body_r, length], [1.2 mm, length], [1.2 mm, 6 mm], [bore / 2, 6 mm]], corner: [0, 0.3 mm, 0, 0.4 mm, 0, 0, 0])
+  }
+  body = revolve(half, axis: y)
+
+  frame tip = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.top, at: [0, 0])
+}

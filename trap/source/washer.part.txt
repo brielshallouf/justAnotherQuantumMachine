@@ -1,0 +1,15 @@
+partdown 3
+part "Washer" {
+  material "304 stainless"
+  color "#aeb3b8"
+  bought
+  designation "ISO 7089 M{d_label}, A4"
+  param d = 2.5 mm in 2..5 mm "Screw size"
+  param thick = 0.5 mm in 0.3..1 mm "Thickness"
+  param lift = 0 mm in 0..10 mm "Height above the plate"
+  let d_label = d / 1 mm
+  sketch ring_plan on xy { ring = circle(d: 2.2 * d) - circle(d: 1.08 * d) }
+  // Spreads the load so the ceramic is less likely to chip
+  ring = extrude(ring_plan, thick)
+  frame seat = place(origin: [0, 0, -lift], z: [0, 0, 1], x: [1, 0, 0])
+}

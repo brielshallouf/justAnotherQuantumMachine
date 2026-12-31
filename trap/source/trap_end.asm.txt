@@ -1,0 +1,34 @@
+partdown 3
+assembly "Trap end" {
+  use plate = part("end_plate.part")
+  use endcap = part("endcap.part")
+  use endcap_clamp = part("clamp.part")
+  use comp_rod = part("comp_rod.part")
+  use comp_clamp = part("clamp.part", grip_d: 2 mm, reach: 9.5 mm)
+  use clamp_screws = part("screw.part", d: 2.5 mm, length: 20 mm, grip: 6.5 mm, copies: 2)
+  use head_washers = part("washer.part", lift: 6 mm, copies: 2)
+  use nut_washers = part("washer.part", copies: 2)
+  use nuts = part("nut.part", copies: 2)
+  use endcap_grip = part("set_screw.part", length: 2 mm)
+  use comp_grip = part("set_screw.part", length: 3 mm)
+  param tip = 5 mm in 4.5..8 mm "End electrode tip to trap center"
+  let inner = 26 mm
+
+  frame tip_place = place(origin: [0, 0, tip - inner], z: [0, 0, 1], x: [1, 0, 0])
+  joint endcap_in = fixed(tip_place, endcap.tip, same_way: true)
+  joint endcap_clamp_on = fixed(plate.outer, endcap_clamp.seat, same_way: true)
+  frame comp_place = place(origin: [2 mm, -10 mm, plate.thick + 6 mm], z: [0, 0, 1], x: [1, 0, 0])
+  joint comp_in = fixed(comp_place, comp_rod.clamp_end, same_way: true)
+  frame comp_clamp_place = place(origin: [2 mm, -10 mm, plate.thick], z: [0, 0, 1], x: [0, -1, 0])
+  joint comp_clamp_on = fixed(comp_clamp_place, comp_clamp.seat, same_way: true)
+  joint screws_in = fixed(plate.clamp_bolts, clamp_screws.seat, same_way: true)
+  joint head_washers_on = fixed(plate.clamp_bolts, head_washers.seat, same_way: true)
+  joint nut_washers_on = fixed(plate.clamp_nuts, nut_washers.seat, same_way: true)
+  joint nuts_on = fixed(plate.clamp_nuts, nuts.seat, same_way: true)
+  joint endcap_grip_in = fixed(endcap_clamp.grip_seat, endcap_grip.seat, same_way: true)
+  joint comp_grip_in = fixed(comp_clamp.grip_seat, comp_grip.seat, same_way: true)
+  fit nut_threads = threaded(clamp_screws, nuts)
+  fit endcap_threads = threaded(endcap_grip, endcap_clamp)
+  fit comp_threads = threaded(comp_grip, comp_clamp)
+  frame center = place(origin: [0, 0, -inner], z: [0, 0, 1], x: [1, 0, 0])
+}

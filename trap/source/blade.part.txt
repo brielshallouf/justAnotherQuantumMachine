@@ -1,0 +1,42 @@
+partdown 3
+part "Trap blade" {
+  material "PLA"
+  color "#d3d7dc"
+  made by print(walls: 4, infill: 100)
+  warning "For checking fit only. Do not power it or pump it down: plastic cannot carry the trap voltage and gives off gas."
+  or made by mill, material "6061-T6"
+  or made by machine then grind, material "316 stainless" (density: 7990 kg/m3)
+
+  param r0 = 2 mm in 1.5..2.5 mm "Trap axis to blade edge"
+  param thick = 1/4 inch in 5..7 mm "Blade thickness"
+  param edge_w = 1 mm in 0.8..1.4 mm "Width of the thin edge"
+  param outer_r = 25 mm in 24..27 mm "Trap axis to outer edge"
+  let end_x = 28 mm
+  let taper = 10.7 mm
+
+  // Drawn with x along the trap and y outward from its axis. The edge comes close only near the ions, then backs away from the end electrodes
+  sketch profile on xy {
+    outline = polygon([[-6 mm, r0], [6 mm, r0], [14 mm, r0 + 4 mm], [20 mm, r0 + 4 mm], [25 mm, 13 mm], [end_x, 13 mm], [end_x, outer_r], [-end_x, outer_r], [-end_x, 13 mm], [-25 mm, 13 mm], [-20 mm, r0 + 4 mm], [-14 mm, r0 + 4 mm]], corner: [3 mm, 3 mm, 4 mm, 4 mm, 1 mm, 0, 1 mm, 1 mm, 0, 1 mm, 4 mm, 4 mm])
+  }
+  blade = extrude(profile, thick, both: true)
+  // why: the 14 degree wedge leaves room for a wide laser and camera cone between blades
+  sketch wedge_up on yz {
+    outline = polygon([[r0 - 1 mm, edge_w / 2], [r0, edge_w / 2], [r0 + taper, thick / 2], [r0 + taper, thick / 2 + 2 mm], [r0 - 1 mm, thick / 2 + 2 mm]])
+  }
+  taper_up = cut(wedge_up)
+  taper_down = mirror(taper_up, across: xy)
+  // Lighter, and lets gas out from between the blades
+  sketch window_plan on xy { opening = slot(from: [-11 mm, 19.5 mm], to: [11 mm, 19.5 mm], width: 5 mm) }
+  window = cut(window_plan)
+  // One M3 screw through each end plate holds the blade and feeds it
+  right_tap = hole(blade.right, at: [19 mm, 0], thread: "M3", depth: 11 mm)
+  left_tap = hole(blade.left, at: [-19 mm, 0], thread: "M3", depth: 11 mm)
+  // why: blind threads trap air in vacuum, so these let it out
+  sketch vent_plan on xy { vents = repeat(circle(d: 1.5 mm), at: [[17.6 mm, 19 mm], [-17.6 mm, 19 mm]]) }
+  vents = cut(vent_plan)
+  // Rounded edge holds voltage better than a sharp one
+  soft_edge = fillet(edges(blade.side(outline.edge[0]), taper_up + taper_down), 0.3 mm)
+
+  frame middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(blade.back, at: [0, 0])
+}
